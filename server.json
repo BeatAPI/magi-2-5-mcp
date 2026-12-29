@@ -1,0 +1,34 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.BeatAPI/magi-2-5-mcp",
+  "description": "MAGI-2.5 API preview. Compare migration readiness with a MAGI-2 baseline on BeatAPI.",
+  "version": "0.1.0",
+  "repository": {
+    "url": "https://github.com/BeatAPI/magi-2-5-mcp",
+    "source": "github"
+  },
+  "websiteUrl": "https://beatapi.io/magi-2-5-api",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@beatapi/magi-2-5-mcp",
+      "version": "0.1.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "BEATAPI_API_KEY",
+          "description": "Only for the live side of the migration comparison",
+          "isSecret": true,
+          "isRequired": false
+        },
+        {
+          "name": "BEATAPI_REQUEST_ID",
+          "description": "One host permit per approved migration baseline",
+          "isRequired": false
+        }
+      ]
+    }
+  ]
+}
