@@ -1,6 +1,8 @@
-# MAGI-2.5 API preview | MCP server
+# MAGI-2.5 API migration | MCP server
 
-[MAGI-2.5 API](https://beatapi.io/magi-2-5-api) is coming soon on BeatAPI. Give an assistant a migration checklist before it can request any paid comparison. The default comparison runs locally. Only the MAGI-2 side of the MAGI-2.5 vs MAGI-2 migration report can submit a paid task.
+[BeatAPI overview](https://beatapi.io/magi-2-5-api) · **[Beta API docs](https://beatapi.io/docs/api-reference/video-api/magi-2-5-beta)** | Earlier coverage · [GitBook](https://beatapi.gitbook.io/beatapi/model-guides/magi-2-5-api-guide) · [Spotify EP18](https://open.spotify.com/episode/4Ocvc2pnZ9D3D5NZxC58st) · [Zenodo preprint](https://zenodo.org/records/25748790)
+
+Ask your assistant for an offline migration checklist over MCP. **This tool cannot submit MAGI-2.5 Beta jobs.** Approve a paid comparison only if you want a MAGI-2 baseline.
 
 ![MAGI-2.5 migration checklist for MCP server](cover.png)
 
@@ -19,7 +21,7 @@ In a source checkout, use Node.js 22.14+ and run `npm ci --ignore-scripts`. Conn
 }
 ```
 
-1. Call `compare_migration` with `{"prompt":"Track a paper boat through a stone arch in soft rain."}`. Review the target checklist and the live side's proposed request offline.
+1. Call `compare_migration` with `{"prompt":"Track a paper boat through a stone arch in soft rain."}`. Review the target checklist and the proposed baseline request offline.
 2. To record a paid baseline for this comparison, review the price, require host confirmation, and inject BEATAPI_API_KEY and a fresh UUID in BEATAPI_REQUEST_ID through the host's secret manager. Call `create_baseline` with the same brief and `confirmPaid` set to true. Invalid input preserves the permit. The first valid attempt consumes it, even if delivery is uncertain. Clear the permit before restarting.
 3. For a pending baseline, pass its returned ID and delay to `resume_baseline` as `taskId` and `delay`. Only the credential is needed. The result pairs the readiness checklist with the updated task. Keep the original brief privately. Allow ten minutes plus overhead in your host or resume by ID later.
 
@@ -31,12 +33,14 @@ Use the same shot brief to decide what you can carry forward. For a paper boat p
 
 | Check on 2026-12-29 | MAGI-2.5 target | MAGI-2 baseline |
 | --- | --- | --- |
-| Availability on BeatAPI | Coming soon | Available for the comparison |
-| Request | Wait for a published model ID and input schema | This planner uses text, 4–30 whole seconds, 16:9, 1080p and synchronized audio |
-| Price | Unpublished | $0.64 for eight seconds at the listed rate |
+| Role in this planner | Migration checklist | Optional paid comparison |
+| Request | Verify the current request fields before migration | This planner uses text, 4–30 whole seconds, 16:9, 1080p and synchronized audio |
+| Price | Check current pricing for the selected version | $0.64 for eight seconds at the listed rate |
 | Result | No submission, task or video | Optional paid task with a private URL on success |
 
-The offline report puts release status and the checks still needed in `target`. Only `baseline.request` contains a request body. For a paid comparison, `baseline.task` contains the task state instead. Never assume the target will accept the same fields. Recheck the official contract and pricing before using either side.
+The planner uses a fixed `target.status` value. It does not check service availability. Use `target.verifyBeforeMigration` as a checklist. Only `baseline.request` contains a request body. For a paid comparison, `baseline.task` contains the task state instead. Never assume the target will accept the same fields. Recheck the official contract and pricing before using either side.
+
+[Self-hosting cost study · replication files (v2026.12.1)](https://github.com/BeatAPI/open-weight-video-api-economics-benchmark/releases/tag/v2026.12.1) · [BeatAPI gallery](https://beatapi.io/magi-2-5-prompts)
 
 ## Avoid duplicate charges
 
