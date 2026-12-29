@@ -2,6 +2,8 @@
 const { appendFileSync } = require("node:fs");
 const { setTimeout: sleep } = require("node:timers/promises");
 global.fetch = async (_url, options) => {
+  if (JSON.parse(options.body).model !== "magi-2.5-beta")
+    throw Error("Unexpected model");
   appendFileSync(process.env.TEST_LOG, options.method + "\n");
   await sleep(50);
   if (process.env.TEST_MODE === "disconnect") throw new Error("offline-marker");

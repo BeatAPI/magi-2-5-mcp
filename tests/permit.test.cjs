@@ -22,15 +22,15 @@ async function withPermit(mode, check) {
     ],
     env: {
       BEATAPI_API_KEY: "offline-marker",
-      BEATAPI_REQUEST_ID: "offline-permit-12345",
+      BEATAPI_BETA_REQUEST_ID: "offline-permit-12345",
       TEST_LOG: log,
       TEST_MODE: mode,
     },
   });
   const create = (prompt = "boat") =>
     client.callTool({
-      name: "create_baseline",
-      arguments: { prompt, confirmPaid: true },
+      name: "create_beta",
+      arguments: { prompt, confirmBetaPaid: true },
     });
   try {
     await client.connect(transport);
@@ -47,10 +47,7 @@ function assertUsed(result) {
 }
 function assertCreated(result) {
   assert.ok(!result.isError);
-  assert.equal(
-    JSON.parse(result.content[0].text).baseline.task.status,
-    "queued",
-  );
+  assert.equal(JSON.parse(result.content[0].text).task.status, "queued");
 }
 test("blank and malformed prompts preserve authorization until corrected", () =>
   withPermit("ok", async (create, methods) => {

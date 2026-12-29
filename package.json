@@ -1,7 +1,7 @@
 {
   "name": "@beatapi/magi-2-5-mcp",
-  "version": "0.1.0",
-  "description": "MAGI-2.5 API preview | MCP server for migration planning on BeatAPI. Compare readiness with MAGI-2.",
+  "version": "0.2.0",
+  "description": "MCP server for MAGI-2.5 Beta on BeatAPI. Plan text and reference videos offline. Paid generation requires explicit approval.",
   "homepage": "https://beatapi.io/magi-2-5-api",
   "repository": {
     "type": "git",
@@ -18,7 +18,7 @@
     "video-generation",
     "mcp",
     "mcp-server",
-    "migration"
+    "reference-to-video"
   ],
   "files": [
     "client.cjs",
@@ -27,7 +27,8 @@
     "server.json"
   ],
   "scripts": {
-    "test": "node --test tests/*.test.cjs"
+    "test": "node --test tests/*.test.cjs",
+    "inspect:offline": "node --test tests/discovery.test.cjs"
   },
   "publishConfig": {
     "access": "public",
