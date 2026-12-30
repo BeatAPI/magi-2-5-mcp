@@ -1,4 +1,10 @@
 #!/usr/bin/env node
+/**
+ * [INPUT]: MCP SDK、Zod 与本地客户端。
+ * [OUTPUT]: 三个标准输入输出工具。
+ * [POS]: 隔离宿主许可与模型参数。
+ * [PROTOCOL]: 变更时更新此头部，然后检查 AGENTS.md
+ */
 "use strict";
 const { McpServer } = require("@modelcontextprotocol/sdk/server/mcp.js");
 const {
@@ -53,14 +59,14 @@ function tool(name, description, schema, readOnly, fn) {
 }
 tool(
   "plan_beta",
-  "Prepare a MAGI-2.5 Beta video request locally. No network calls.",
+  "Prepare a MAGI-2.5 video request locally. No network calls.",
   fields,
   true,
   (input) => generate(input),
 );
 tool(
   "create_beta",
-  "Submit one billed MAGI-2.5 Beta video only after human approval and a one-use host permit.",
+  "Submit one billed MAGI-2.5 video only after human approval and a one-use host permit.",
   { ...fields, confirmBetaPaid: z.literal(true) },
   false,
   async ({ confirmBetaPaid, ...input }) => {
@@ -85,7 +91,7 @@ tool(
 );
 tool(
   "resume_beta",
-  "Read an existing MAGI-2.5 Beta video task using GET only.",
+  "Read an existing MAGI-2.5 video task using GET only.",
   {
     taskId: z.string().regex(/^task_[A-Za-z0-9_-]{1,128}$/),
     delay: z.number().int().min(0).max(600).optional(),

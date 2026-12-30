@@ -1,7 +1,7 @@
 {
   "name": "@beatapi/magi-2-5-mcp",
   "version": "0.2.0",
-  "description": "MCP server for MAGI-2.5 Beta on BeatAPI. Plan text and reference videos offline. Paid generation requires explicit approval.",
+  "description": "MAGI-2.5 MCP server for offline planning and approved 4-30s 1080p synced-audio generation over stdio.",
   "homepage": "https://beatapi.io/magi-2-5-api",
   "repository": {
     "type": "git",
@@ -18,7 +18,12 @@
     "video-generation",
     "mcp",
     "mcp-server",
-    "reference-to-video"
+    "reference-to-video",
+    "magi-2-5-api",
+    "sand-ai",
+    "video-api",
+    "synced-audio",
+    "magi-2-5-mcp"
   ],
   "files": [
     "client.cjs",

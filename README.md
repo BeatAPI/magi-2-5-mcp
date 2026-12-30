@@ -1,19 +1,47 @@
-# MAGI-2.5 Beta | MCP server
+# MAGI-2.5 MCP Server
 
-[BeatAPI overview](https://beatapi.io/magi-2-5-api) · **[Beta API docs](https://beatapi.io/docs/api-reference/video-api/magi-2-5-beta)** | Earlier coverage · [GitBook](https://beatapi.gitbook.io/beatapi/model-guides/magi-2-5-api-guide) · [Spotify EP18](https://open.spotify.com/episode/4Ocvc2pnZ9D3D5NZxC58st) · [Zenodo preprint](https://zenodo.org/records/25748790)
+MAGI-2.5 is Sand.ai's 1080p synced-audio video generation model (released December 28, 2026) for 4–30 second clips, `@video1` remakes, and shot extensions.
+The stdio MCP server exposes three tools for planning, submitting and checking video tasks for the [MAGI-2.5 API](https://beatapi.io/magi-2-5-api), following the [MAGI-2.5 API documentation](https://beatapi.io/docs/api-reference/video-api/magi-2-5-beta).
 
-Ask your assistant to preview a video request locally. In 0.2.0, **only `create_beta` can spend credits**. It requires human approval and a one-use permit from the host.
+[MAGI-2.5 video examples and prompts](https://beatapi.io/magi-2-5-prompts) · [API pricing](https://beatapi.io/pricing)
 
-![MAGI-2.5 API for MCP](cover.png)
+![MAGI-2.5 MCP Server](cover.png)
 
-## Preview a shot over stdio
+## MAGI-2.5 API specs
 
-Use Node.js 22.14+ in a trusted 0.2.0 checkout. Install dependencies with `npm ci --ignore-scripts`. Run `npm run inspect:offline` to check tool discovery and planning without a key. Connect your private MCP client using the absolute server path.
+| Setting | Value |
+| --- | --- |
+| Model ID | `magi-2.5-beta` |
+| Duration | 4–30 whole seconds (default 5) |
+| Resolution | 1080p |
+| Aspect ratios | 16:9 (default), 9:16, 1:1, 4:3, 3:4, 21:9 |
+| Synced audio | Always on, included at no extra cost |
+| Multimodal references | Up to 10 images, 5 videos and 5 audio clips at no extra cost |
+| Pricing | $1.20 per clip for any supported duration (December 2026) |
+| Failed-job refund | Automatic 100% refund for failed or moderation-blocked jobs |
+
+The `magi-2.5-beta` model accepts 1–15,000 prompt characters. Setting `generate_audio: false` returns HTTP 400. Use the [MAGI-2 API](https://beatapi.io/magi-2-api) for silent clips or fixed start and end frames.
+
+## MCP tools
+
+| Tool | Action | Read-only | Spends credits | Host permit |
+| --- | --- | --- | --- | --- |
+| `plan_beta` | Validate locally without a key | Yes | No | None |
+| `create_beta` | Submit one task and return its ID | No | Yes | Single use |
+| `resume_beta` | Read an existing task with the API key | Yes | No | None |
+
+## Connect over stdio
+
+From a trusted 0.2.0 checkout with Node.js 22.14+, run `npm ci --ignore-scripts` and `npm run inspect:offline`. The inspection checks tool discovery and planning without credentials.
+
+### Claude Desktop and Cursor
+
+Add the server to the client's MCP configuration. Replace the absolute path with your checkout.
 
 ```json
 {
   "mcpServers": {
-    "magi-beta": {
+    "magi-video": {
       "command": "node",
       "args": ["/absolute/path/to/magi-2-5-mcp/server.cjs"]
     }
@@ -21,21 +49,39 @@ Use Node.js 22.14+ in a trusted 0.2.0 checkout. Install dependencies with `npm c
 }
 ```
 
-The configuration above runs from source. Registry publication is pending. With a trusted 0.2.0 package installed, use its `magi-2-5-mcp` executable as the command with no arguments.
+### Claude Code and CLI
 
-Call `plan_beta` with `{"prompt":"A paper boat in the rain."}`. Look for `dryRun: true`, `request.model` equal to `magi-2.5-beta` and a five-second duration. Optional `reference_images`, `reference_videos` and `reference_audios` take arrays of public HTTPS URLs (up to 10 images, 5 videos and 5 audio clips). Planning checks inputs locally without fetching media, current prices or service status.
+```sh
+claude mcp add --transport stdio magi-video -- node /absolute/path/to/magi-2-5-mcp/server.cjs
+claude mcp list
+```
 
-## Migrate from 0.1.0
+Other stdio clients can launch `node /absolute/path/to/magi-2-5-mcp/server.cjs` directly. Call `plan_beta` with `{"prompt":"Track a paper boat in the rain."}`. Expect `dryRun: true`, `request.model: "magi-2.5-beta"` and five seconds.
 
-Replace `compare_migration`, `create_baseline` and `resume_baseline` with the three Beta tools. Discard old baseline permissions. Neither `BEATAPI_REQUEST_ID` nor `confirmPaid` authorizes Beta. Never pass an old MAGI-2 task to the new tools.
+## Approve one paid task
 
-1. Use `plan_beta` to review the exact inputs. Check [current pricing](https://api.beatapi.io/v1/pricing) and obtain human approval for one video. Never grant unattended paid access.
-2. Only after approval, start a private server process with `BEATAPI_API_KEY` and a fresh UUID in `BEATAPI_BETA_REQUEST_ID` from the host’s secret manager. Call `create_beta` with the same inputs plus `"confirmBetaPaid": true`. Invalid input leaves the permit intact. The first valid submission consumes it before dispatch, even if delivery is uncertain. Clear it from the host before restarting. Never reuse a permit.
-3. Save the returned `task.id` privately. For a pending job, pass it as `taskId` with the returned `delay` to `resume_beta`. This uses GET only and needs the key and a Beta task ID. No payment permit is needed. The default delay is eight seconds. Read `task.urls` on success.
+1. Review the exact `plan_beta` draft, reference permissions and current [API pricing](https://beatapi.io/pricing). Obtain explicit approval for one clip.
+2. Start a private process with `BEATAPI_API_KEY` and a fresh UUID in `BEATAPI_BETA_REQUEST_ID` from host secret storage. Call `create_beta` with the reviewed input plus `"confirmBetaPaid": true`. Validation errors preserve the permit. The first valid call consumes the permit before dispatch. Remove the permit before restarting.
+3. Save `task.id` privately. For a pending task, call `resume_beta` with `taskId` and the returned `delay`. Read `task.urls` on success.
 
-If a submission is interrupted or times out, check task history before taking any further action. Never resubmit automatically. Polling stops after 60 reads or ten minutes, with a 20-second limit per request. A local timeout does not cancel a remote job. Keep keys, prompts, IDs and output links private. No paid generation was tested for this guide.
+After HTTP 409, timeout or uncertain delivery, check task history. Never resubmit automatically. A local timeout does not cancel a remote task. Polling uses `GET /v1/tasks/{task_id}` with an eight-second default interval for pending jobs, at most 60 reads in ten minutes and a 20-second request limit.
 
-[Self-hosting cost study · replication files (v2026.12.1)](https://github.com/BeatAPI/open-weight-video-api-economics-benchmark/releases/tag/v2026.12.1) · [BeatAPI gallery](https://beatapi.io/magi-2-5-prompts)
+Keep keys, prompts, IDs and media links private. Generated URLs last at least 72 hours. Save the MP4 to your own storage.
+
+## Upgrade from 0.1.0 to 0.2.0
+
+Replace `compare_migration`, `create_baseline` and `resume_baseline` with `plan_beta`, `create_beta` and `resume_beta`. Discard old task IDs and permissions. Neither `BEATAPI_REQUEST_ID` nor `confirmPaid` authorizes a submission.
+
+## Companion MAGI-2.5 repositories
+
+| Repository | Use |
+| --- | --- |
+| [magi-2-5-api](https://github.com/BeatAPI/magi-2-5-api) | Python and TypeScript SDK |
+| [magi-2-5-mcp](https://github.com/BeatAPI/magi-2-5-mcp) | MCP tools over stdio |
+| [n8n-nodes-magi-2-5](https://github.com/BeatAPI/n8n-nodes-magi-2-5) | Manual n8n workflow |
+| [comfyui-magi-2-5](https://github.com/BeatAPI/comfyui-magi-2-5) | ComfyUI workflow node |
+| [awesome-magi-2-5-prompts](https://github.com/BeatAPI/awesome-magi-2-5-prompts) | 1080p examples and bilingual prompts |
+| [open-weight video API economics benchmark](https://github.com/BeatAPI/open-weight-video-api-economics-benchmark) | Self-hosting cost comparisons |
 
 ## Glama
 
