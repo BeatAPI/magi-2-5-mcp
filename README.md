@@ -41,7 +41,7 @@ Add the server to the client's MCP configuration. Replace the absolute path with
 ```json
 {
   "mcpServers": {
-    "magi-beta": {
+    "magi-video": {
       "command": "node",
       "args": ["/absolute/path/to/magi-2-5-mcp/server.cjs"]
     }
