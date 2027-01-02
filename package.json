@@ -1,6 +1,6 @@
 {
   "name": "@beatapi/magi-2-5-mcp",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "MAGI-2.5 MCP server for offline planning and approved 4-30s 1080p synced-audio generation over stdio.",
   "homepage": "https://beatapi.io/magi-2-5-api",
   "repository": {

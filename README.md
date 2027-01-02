@@ -32,7 +32,7 @@ The `magi-2.5-beta` model accepts 1–15,000 prompt characters. Setting `generat
 
 ## Connect over stdio
 
-From a trusted 0.2.0 checkout with Node.js 22.14+, run `npm ci --ignore-scripts` and `npm run inspect:offline`. The inspection checks tool discovery and planning without credentials.
+From a trusted 0.2.1 checkout with Node.js 22.14+, run `npm ci --ignore-scripts` and `npm run inspect:offline`. The inspection checks tool discovery and planning without credentials.
 
 ### Claude Desktop and Cursor
 
